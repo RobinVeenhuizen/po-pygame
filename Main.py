@@ -2,6 +2,7 @@ import pygame
 import sys
 import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+import random
 
 pygame.init()
 BREEDTE, HOOGTE = 800, 600
@@ -51,6 +52,27 @@ speler_x = (BREEDTE // 2) - (speler_breedte // 2)
 speler_y = HOOGTE - 100
 speler_snelheid = 7
 
+vijand_img = pygame.image.load("vijand_1.png").convert_alpha()
+vijand_img = pygame.transform.scale(vijand_img, (50, 50))
+
+class Vijand:
+    def __init__(self):
+        self.x = random.randint(100,700)
+        self.y = random.randint(-200, -50)
+        self.snelheid = random.randint(2, 6)
+
+    def beweeg(self):
+        self.y += self.snelheid
+        if self.y > HOOGTE:
+            self.y = random.randint(-200, -50)
+            self.x = random.randint(100, 700)
+            self.snelheid = random.randint(2, 6)
+
+    def teken(self, scherm):
+        scherm.blit(vijand_img, (self.x, self.y))
+
+vijanden = [Vijand() for _ in range(4)]
+
 while True:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -75,6 +97,10 @@ while True:
                 tile_img = tile_textures[tile]
                 scherm.blit(tile_img, (kolom_index * TILE_GROOTTE, rij_index * TILE_GROOTTE))
             
+    for vijand in vijanden:
+        vijand.beweeg()
+        vijand.teken(scherm)
+    
     scherm.blit(speler_img, (speler_x, speler_y))
 
     pygame.display.flip()
