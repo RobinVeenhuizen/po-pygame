@@ -74,6 +74,13 @@ class Vijand:
     
 vijanden = [Vijand() for _ in range(4)]
 
+pygame.font.init()
+game_over_font = pygame.font.SysFont('Arial', 64)
+
+start_tijd = pygame.time.get_ticks()
+doel_tijd = 45000
+timer_font = pygame.font.SysFont('Arial', 32)
+
 while True:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -81,6 +88,9 @@ while True:
             sys.exit()
 
     toetsen = pygame.key.get_pressed()
+
+    verstreken_tijd = pygame.time.get_ticks() - start_tijd
+    resterende_tijd = max(0, (doel_tijd - verstreken_tijd) // 1000)
     
     if toetsen[pygame.K_LEFT] or toetsen[pygame.K_a]:
         speler_x -= speler_snelheid
@@ -105,11 +115,25 @@ while True:
         vijand_rect = vijand.teken(scherm)
 
         if speler_rect.colliderect(vijand_rect):
-            print("Je bent geraakt!")
+            tekst_surface = game_over_font.render('Game Over', True, (255, 0, 0))
+            scherm.blit(tekst_surface, (250, 300))
+            pygame.display.flip()
+            pygame.time.wait(5000)
+            pygame.quit()
+            sys.exit()
+
+    if verstreken_tijd >= doel_tijd:
+            win_surface = game_over_font.render('Gewonnen!', True, (0, 255, 0))
+            scherm.blit(win_surface, (250, 300))
+            pygame.display.flip()
+            pygame.time.wait(5000)
             pygame.quit()
             sys.exit()
     
     scherm.blit(speler_img, (speler_x, speler_y))
+
+    timer_surface = timer_font.render(f'Tijd: {resterende_tijd}', True, (0, 0, 0))
+    scherm.blit(timer_surface, (675, 20))
 
     pygame.display.flip()
     klok.tick(60)
