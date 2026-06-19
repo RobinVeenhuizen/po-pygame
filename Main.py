@@ -69,8 +69,9 @@ class Vijand:
             self.snelheid = random.randint(2, 6)
 
     def teken(self, scherm):
-        scherm.blit(vijand_img, (self.x, self.y))
-
+       vijand_rect = scherm.blit(vijand_img, (self.x, self.y))
+       return vijand_rect
+    
 vijanden = [Vijand() for _ in range(4)]
 
 while True:
@@ -86,10 +87,10 @@ while True:
     if toetsen[pygame.K_RIGHT] or toetsen[pygame.K_d]:
         speler_x += speler_snelheid
 
-    if speler_x < 0:
-        speler_x = 0
-    if speler_x > BREEDTE - speler_breedte:
-        speler_x = BREEDTE - speler_breedte
+    if speler_x < 64:
+        speler_x = 64
+    if speler_x > BREEDTE - speler_breedte - 64:
+        speler_x = BREEDTE - speler_breedte - 64
 
     for rij_index, rij in enumerate(tile_map):
         for kolom_index, tile in enumerate(rij):
@@ -97,9 +98,16 @@ while True:
                 tile_img = tile_textures[tile]
                 scherm.blit(tile_img, (kolom_index * TILE_GROOTTE, rij_index * TILE_GROOTTE))
             
+    speler_rect = pygame.Rect(speler_x, speler_y, speler_breedte, speler_hoogte)
+
     for vijand in vijanden:
         vijand.beweeg()
-        vijand.teken(scherm)
+        vijand_rect = vijand.teken(scherm)
+
+        if speler_rect.colliderect(vijand_rect):
+            print("Je bent geraakt!")
+            pygame.quit()
+            sys.exit()
     
     scherm.blit(speler_img, (speler_x, speler_y))
 
